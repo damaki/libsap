@@ -158,10 +158,11 @@ is
 
    function Request_Reference
      (Handle : Request_Handle) return not null access constant Request_Type
-   with Global => null, Pre => not Is_Null (Handle);
+   with Inline, Global => null, Pre => not Is_Null (Handle);
 
    function Request_Kind (Handle : Request_Handle) return Request_Kind_Type
    with
+     Inline,
      Global => null,
      Pre    => not Is_Null (Handle),
      Post   =>
@@ -169,6 +170,7 @@ is
 
    function Requires_Confirm (Handle : Request_Handle) return Boolean
    with
+     Inline,
      Global => null,
      Pre    => not Is_Null (Handle),
      Post   =>
@@ -176,11 +178,12 @@ is
        = Requires_Confirm (Request_Reference (Handle).all);
 
    function Request_Written (Handle : Request_Handle) return Boolean
-   with Global => null, Pre => not Is_Null (Handle);
+   with Inline, Global => null, Pre => not Is_Null (Handle);
 
    procedure Move
      (Target : in out Request_Handle; Source : in out Request_Handle)
    with
+     Inline,
      Global => null,
      Pre    => Is_Null (Target) and not Is_Null (Source),
      Post   =>
@@ -298,7 +301,8 @@ is
    type Confirm_Promise is limited private
    with Default_Initial_Condition => Is_Null (Confirm_Promise);
 
-   function Is_Null (Promise : Confirm_Promise) return Boolean;
+   function Is_Null (Promise : Confirm_Promise) return Boolean
+   with Inline;
 
    function Empty_Promise return Confirm_Promise
    with Inline, Global => null, Post => Is_Null (Empty_Promise'Result);
@@ -307,7 +311,7 @@ is
    with Inline, Global => null, Pre => not Is_Null (Promise);
 
    function Request_Kind (Handle : Confirm_Promise) return Request_Kind_Type
-   with Global => null;
+   with Inline, Global => null;
 
    procedure Move
      (Target : in out Confirm_Promise; Source : in out Confirm_Promise)
@@ -353,6 +357,7 @@ is
 
    function Request_Kind (Handle : Confirm_Handle) return Request_Kind_Type
    with
+     Inline,
      Global => null,
      Pre    => not Is_Null (Handle),
      Post   =>
@@ -360,6 +365,7 @@ is
 
    function Requires_Cleanup (Handle : Confirm_Handle) return Boolean
    with
+     Inline,
      Global => null,
      Pre    => not Is_Null (Handle),
      Post   =>
@@ -490,7 +496,7 @@ is
    with Default_Initial_Condition => Is_Null (Service_Handle);
 
    function Is_Null (Handle : Service_Handle) return Boolean
-   with Global => null;
+   with Inline, Global => null;
 
    function Empty_Handle return Service_Handle
    with Inline, Global => null, Post => Is_Null (Empty_Handle'Result);
@@ -500,10 +506,11 @@ is
 
    function Request_Reference
      (Handle : Service_Handle) return not null access constant Request_Type
-   with Global => null, Pre => not Is_Null (Handle);
+   with Inline, Global => null, Pre => not Is_Null (Handle);
 
    function Requires_Confirm (Handle : Service_Handle) return Boolean
    with
+     Inline,
      Global => null,
      Pre    => not Is_Null (Handle),
      Post   =>
@@ -512,6 +519,7 @@ is
 
    function Request_Kind (Handle : Service_Handle) return Request_Kind_Type
    with
+     Inline,
      Global => null,
      Pre    => not Is_Null (Handle),
      Post   =>
@@ -523,6 +531,7 @@ is
    function Confirm_Reference
      (Handle : Service_Handle) return not null access constant Confirm_Type
    with
+     Inline,
      Global => null,
      Pre    =>
        not Is_Null (Handle)
@@ -531,6 +540,7 @@ is
 
    function Requires_Cleanup (Handle : Service_Handle) return Boolean
    with
+     Inline,
      Global => null,
      Pre    => not Is_Null (Handle),
      Post   =>
@@ -544,6 +554,7 @@ is
    procedure Move
      (Target : in out Service_Handle; Source : in out Service_Handle)
    with
+     Inline,
      Global => null,
      Pre    => Is_Null (Target) and not Is_Null (Source),
      Post   =>
@@ -588,8 +599,8 @@ is
      (Target : in out Service_Handle; Source : in out Service_Handle)
    with
      Inline,
-     Pre  => Is_Null (Target) and not Is_Null (Source),
-     Post =>
+     Pre            => Is_Null (Target) and not Is_Null (Source),
+     Post           =>
        not Is_Null (Target)
        and Is_Null (Source)
        and (Get_TID (Target) = Get_TID (Source)'Old)
@@ -754,6 +765,7 @@ is
    procedure New_Request
      (Cfm_Handle : in out Confirm_Handle; Req_Handle : in out Request_Handle)
    with
+     Inline,
      Global => null,
      Pre    =>
        not Is_Null (Cfm_Handle)
@@ -774,12 +786,13 @@ is
    ---------------------------------
 
    function Has_Pending_Request return Boolean
-   with Global => (Input => Transaction_Queue);
+   with Inline, Global => (Input => Transaction_Queue);
    --  Returns True if there is at least one pending request, or False
    --  otherwise.
 
    procedure Try_Get_Next_Request (Handle : in out Service_Handle)
    with
+     Inline,
      Global => (In_Out => Transaction_Queue),
      Pre    => Is_Null (Handle),
      Post   =>
@@ -792,6 +805,7 @@ is
 
    procedure Release (Handle : in out Service_Handle)
    with
+     Inline,
      Always_Terminates => False,
      Global            => (In_Out => Transaction_Pool),
      Pre               =>
@@ -810,6 +824,7 @@ is
 
    procedure Send_Confirm (Handle : in out Service_Handle)
    with
+     Inline,
      Always_Terminates => False,
      Global            => (In_Out => Transaction_Pool),
      Pre               =>
@@ -842,6 +857,7 @@ is
         with Ghost;
    procedure Initialize_Confirm (Handle : in out Service_Handle)
    with
+     Inline,
      Pre  =>
        not Is_Null (Handle)
        and then not Confirm_Written (Handle)
@@ -918,6 +934,7 @@ is
         with Ghost;
    procedure Consume_Request (Handle : in out Service_Handle)
    with
+     Inline,
      Pre  =>
        not Is_Null (Handle)
        and then Precondition (Request_Reference (Handle).all),
@@ -956,6 +973,7 @@ is
    procedure Consume_Request_And_Initialize_Confirm
      (Handle : in out Service_Handle)
    with
+     Inline,
      Pre  =>
        not Is_Null (Handle)
        and then not Confirm_Written (Handle)
@@ -1000,6 +1018,7 @@ is
    procedure Consume_Request_And_Update_Confirm
      (Handle : in out Service_Handle)
    with
+     Inline,
      Pre  =>
        not Is_Null (Handle)
        and then Confirm_Written (Handle)

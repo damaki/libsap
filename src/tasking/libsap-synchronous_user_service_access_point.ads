@@ -185,10 +185,11 @@ is
    function Indication_Reference
      (Handle : Indication_Handle)
       return not null access constant Indication_Type
-   with Global => null, Pre => not Is_Null (Handle);
+   with Inline, Global => null, Pre => not Is_Null (Handle);
 
    function Requires_Response (Handle : Indication_Handle) return Boolean
    with
+     Inline,
      Global => null,
      Pre    => not Is_Null (Handle),
      Post   =>
@@ -201,6 +202,7 @@ is
    function Indication_Kind
      (Handle : Indication_Handle) return Indication_Kind_Type
    with
+     Inline,
      Global => null,
      Pre    => not Is_Null (Handle),
      Post   =>
@@ -210,6 +212,7 @@ is
    procedure Move
      (Target : in out Indication_Handle; Source : in out Indication_Handle)
    with
+     Inline,
      Global => null,
      Pre    => Is_Null (Target) and not Is_Null (Source),
      Post   =>
@@ -330,7 +333,8 @@ is
    type Response_Promise is limited private
    with Default_Initial_Condition => Is_Null (Response_Promise);
 
-   function Is_Null (Promise : Response_Promise) return Boolean;
+   function Is_Null (Promise : Response_Promise) return Boolean
+   with Inline;
 
    function Empty_Promise return Response_Promise
    with Inline, Global => null, Post => Is_Null (Empty_Promise'Result);
@@ -340,7 +344,7 @@ is
 
    function Indication_Kind
      (Promise : Response_Promise) return Indication_Kind_Type
-   with Global => null;
+   with Inline, Global => null;
 
    procedure Move
      (Target : in out Response_Promise; Source : in out Response_Promise)
@@ -387,6 +391,7 @@ is
    function Indication_Kind
      (Handle : Response_Handle) return Indication_Kind_Type
    with
+     Inline,
      Global => null,
      Pre    => not Is_Null (Handle),
      Post   =>
@@ -395,6 +400,7 @@ is
 
    function Requires_Cleanup (Handle : Response_Handle) return Boolean
    with
+     Inline,
      Global => null,
      Pre    => not Is_Null (Handle),
      Post   =>
@@ -531,7 +537,7 @@ is
    with Default_Initial_Condition => Is_Null (Service_Handle);
 
    function Is_Null (Handle : Service_Handle) return Boolean
-   with Global => null;
+   with Inline, Global => null;
 
    function Empty_Handle return Service_Handle
    with Inline, Global => null, Post => Is_Null (Empty_Handle'Result);
@@ -541,11 +547,12 @@ is
 
    function Indication_Reference
      (Handle : Service_Handle) return not null access constant Indication_Type
-   with Global => null, Pre => not Is_Null (Handle);
+   with Inline, Global => null, Pre => not Is_Null (Handle);
 
    function Indication_Kind
      (Handle : Service_Handle) return Indication_Kind_Type
    with
+     Inline,
      Global => null,
      Pre    => not Is_Null (Handle),
      Post   =>
@@ -554,6 +561,7 @@ is
 
    function Requires_Response (Handle : Service_Handle) return Boolean
    with
+     Inline,
      Global => null,
      Pre    => not Is_Null (Handle),
      Post   =>
@@ -566,6 +574,7 @@ is
    function Response_Reference
      (Handle : Service_Handle) return not null access constant Response_Type
    with
+     Inline,
      Global => null,
      Pre    =>
        not Is_Null (Handle)
@@ -574,6 +583,7 @@ is
 
    function Requires_Cleanup (Handle : Service_Handle) return Boolean
    with
+     Inline,
      Global => null,
      Pre    => not Is_Null (Handle),
      Post   =>
@@ -587,6 +597,7 @@ is
    procedure Move
      (Target : in out Service_Handle; Source : in out Service_Handle)
    with
+     Inline,
      Global => null,
      Pre    => Is_Null (Target) and not Is_Null (Source),
      Post   =>
@@ -812,6 +823,7 @@ is
      (Res_Handle : in out Response_Handle;
       Ind_Handle : in out Indication_Handle)
    with
+     Inline,
      Global => null,
      Pre    =>
        not Is_Null (Res_Handle)
@@ -834,7 +846,7 @@ is
    -----------------------------
 
    function Has_Pending_Indication return Boolean
-   with Global => (Input => Transaction_Queue), Volatile_Function;
+   with Inline, Global => (Input => Transaction_Queue), Volatile_Function;
    --  Returns True if there is at least one pending indication, or False
    --  otherwise.
 
@@ -924,6 +936,7 @@ is
         with Ghost;
    procedure Initialize_Response (Handle : in out Service_Handle)
    with
+     Inline,
      Pre  =>
        not Is_Null (Handle)
        and then not Response_Written (Handle)
@@ -1005,6 +1018,7 @@ is
         with Ghost;
    procedure Consume_Indication (Handle : in out Service_Handle)
    with
+     Inline,
      Pre  =>
        not Is_Null (Handle)
        and then Precondition (Indication_Reference (Handle).all),
@@ -1043,6 +1057,7 @@ is
    procedure Consume_Indication_And_Initialize_Response
      (Handle : in out Service_Handle)
    with
+     Inline,
      Pre  =>
        not Is_Null (Handle)
        and then not Response_Written (Handle)
@@ -1089,6 +1104,7 @@ is
    procedure Consume_Indication_And_Update_Response
      (Handle : in out Service_Handle)
    with
+     Inline,
      Pre  =>
        not Is_Null (Handle)
        and then Response_Written (Handle)
